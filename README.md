@@ -16,7 +16,7 @@ All'avvio c'è un token di esempio, firmato con un segreto generato in quella sc
 
 ## Lingue
 
-La pagina principale è in italiano. Il link [in inglese](https://jwt.echovalue.dev/?lang=en) usa `?lang=en`. Il selettore EN/IT aggiorna la pagina senza ricaricarla. Token e chiavi restano nei campi della scheda e non vengono inclusi nel link.
+La pagina principale è in inglese. Il link [in italiano](https://jwt.echovalue.dev/?lang=it) usa `?lang=it`. Il selettore EN/IT aggiorna la pagina senza ricaricarla. Token e chiavi restano nei campi della scheda e non vengono inclusi nel link.
 
 ## Uso
 

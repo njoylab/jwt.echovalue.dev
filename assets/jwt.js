@@ -3,7 +3,7 @@ const SigilloJwt = (() => {
   const DASH = "\u2014";
 
   function locale() {
-    return globalThis.document?.documentElement.lang === "en" ? "en" : "it";
+    return globalThis.document?.documentElement.lang === "it" ? "it" : "en";
   }
 
   function t(it, en) {

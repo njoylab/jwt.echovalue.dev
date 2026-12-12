@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="referrer" content="no-referrer">
 	<meta name="author" content="Emiliano Saurin">
 	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-	<title data-en="JWT Decoder, Verifier and Signer | echoValue">Sigillo | echoValue</title>
-	<meta name="description" data-en-content="Decode, verify and sign JSON Web Tokens in your browser. Tokens and keys stay in this tab." content="Leggi e firma JWT nel browser. Il token resta in questa scheda.">
+	<title data-it="Sigillo | echoValue">JWT Decoder, Verifier and Signer | echoValue</title>
+	<meta name="description" data-it-content="Leggi e firma JWT nel browser. Il token resta in questa scheda." content="Decode, verify and sign JSON Web Tokens in your browser. Tokens and keys stay in this tab.">
 	<link rel="canonical" href="https://jwt.echovalue.dev/">
-	<link rel="alternate" hreflang="it" href="https://jwt.echovalue.dev/">
-	<link rel="alternate" hreflang="en" href="https://jwt.echovalue.dev/?lang=en">
+	<link rel="alternate" hreflang="it" href="https://jwt.echovalue.dev/?lang=it">
+	<link rel="alternate" hreflang="en" href="https://jwt.echovalue.dev/">
 	<link rel="icon" href="favicon.svg" type="image/svg+xml">
 	<meta name="theme-color" content="#0a0a0a">
 	<link rel="stylesheet" href="assets/app.css?v=3">
 </head>
 <body>
-	<a href="#main" class="skip-link" data-en="Skip to content">Vai al contenuto</a>
+	<a href="#main" class="skip-link" data-it="Vai al contenuto">Skip to content</a>
 	<div class="page-shell">
 		<nav class="navbar" aria-label="echoValue">
 			<div class="container">
 				<a href="./" class="navbar-brand">echoValue <span class="brand-product">jwt</span></a>
-				<a class="language-switch" href="?lang=en" lang="en" hreflang="en" aria-label="English">EN</a>
-				<button class="theme-toggle" type="button" aria-pressed="false" aria-label="Usa il tema chiaro">
+				<a class="language-switch" href="?lang=it" lang="it" hreflang="it" aria-label="Italiano">IT</a>
+				<button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to light mode">
 					<svg class="fa-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
 						<path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/>
 					</svg>
@@ -31,15 +31,15 @@
 						<path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
 					</svg>
 				</button>
-				<button class="navbar-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Apri il menu" data-en-label="Toggle menu">
+				<button class="navbar-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu" data-it-label="Apri il menu">
 					<span></span>
 					<span></span>
 					<span></span>
 				</button>
 				<ul class="navbar-nav" id="nav-links">
 					<li><a href="#token-panel">Token</a></li>
-					<li><a href="#claims" data-en="Claims">Claim</a></li>
-					<li><a href="#firma" data-en="Signature">Firma</a></li>
+					<li><a href="#claims" data-it="Claim">Claims</a></li>
+					<li><a href="#firma" data-it="Firma">Signature</a></li>
 					<li><a href="https://dash.echovalue.dev" class="navbar-cta" target="_blank" rel="noopener noreferrer">Dashboard</a></li>
 				</ul>
 			</div>
@@ -50,13 +50,13 @@
 				<div class="workspace-head">
 					<div class="title-copy">
 						<h1 id="screen-title">Token</h1>
-						<p class="sub" id="finding" aria-live="polite">Incolla un JWT. Il testo resta in questa scheda.</p>
+						<p class="sub" id="finding" aria-live="polite">Paste a JWT. It stays in this tab.</p>
 					</div>
 					<div class="title-actions">
-						<p class="stamp" data-en="Tokens and keys stay in this tab">Niente esce da questa scheda</p>
-						<button type="button" class="btn btn-secondary" id="clear" data-en="Clear">Svuota</button>
-						<button type="button" class="btn btn-secondary" id="example" data-en="Load example">Token di esempio</button>
-						<button type="button" class="btn btn-secondary" id="copy" aria-disabled="true" data-en="Copy token">Copia token</button>
+						<p class="stamp" data-it="Niente esce da questa scheda">Tokens and keys stay in this tab</p>
+						<button type="button" class="btn btn-secondary" id="clear" data-it="Svuota">Clear</button>
+						<button type="button" class="btn btn-secondary" id="example" data-it="Token di esempio">Load example</button>
+						<button type="button" class="btn btn-secondary" id="copy" aria-disabled="true" data-it="Copia token">Copy token</button>
 					</div>
 				</div>
 
@@ -65,7 +65,7 @@
 						<header>
 							<h2 id="token-heading">Token</h2>
 						</header>
-						<div class="parts" role="tablist" aria-label="Parti del token" data-en-label="Token parts">
+						<div class="parts" role="tablist" aria-label="Token parts" data-it-label="Parti del token">
 							<button type="button" role="tab" data-part="0" aria-selected="true">
 								<span class="part-label">Header</span>
 								<span class="part-count num" data-count>0</span>
@@ -75,7 +75,7 @@
 								<span class="part-count num" data-count>0</span>
 							</button>
 							<button type="button" role="tab" data-part="2" aria-selected="false">
-								<span class="part-label" data-en="Signature">Firma</span>
+								<span class="part-label" data-it="Firma">Signature</span>
 								<span class="part-count num" data-count>0</span>
 							</button>
 						</div>
@@ -86,7 +86,7 @@
 						</div>
 						<div class="codebox">
 							<pre class="paint" id="token-paint" aria-hidden="true"></pre>
-							<textarea id="token" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Incolla un JWT" data-en-placeholder="Paste a JWT" aria-label="Token codificato" data-en-label="Encoded token"></textarea>
+							<textarea id="token" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste a JWT" data-it-placeholder="Incolla un JWT" aria-label="Encoded token" data-it-label="Token codificato"></textarea>
 						</div>
 						<p class="hint bad" id="token-note" hidden></p>
 					</section>
@@ -117,39 +117,39 @@
 
 					<section class="panel claims" id="claims" aria-labelledby="claims-heading">
 						<header>
-							<h2 id="claims-heading" data-en="Registered claims">Claim registrati</h2>
+							<h2 id="claims-heading" data-it="Claim registrati">Registered claims</h2>
 						</header>
 						<div class="table-wrap">
 							<table>
 								<thead>
 									<tr>
 										<th>Claim</th>
-										<th data-en="Value">Valore</th>
+										<th data-it="Valore">Value</th>
 									</tr>
 								</thead>
 								<tbody>
-									<tr data-claim="iss"><th scope="row">Emittente <code>iss</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
-									<tr data-claim="sub"><th scope="row">Soggetto <code>sub</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
-									<tr data-claim="aud"><th scope="row">Destinatario <code>aud</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
-									<tr data-claim="exp"><th scope="row">Scadenza <code>exp</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
-									<tr data-claim="nbf"><th scope="row">Valido dal <code>nbf</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
-									<tr data-claim="iat"><th scope="row">Emesso <code>iat</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
-									<tr data-claim="jti"><th scope="row">Id <code>jti</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
+									<tr data-claim="iss"><th scope="row">Issuer <code>iss</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
+									<tr data-claim="sub"><th scope="row">Subject <code>sub</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
+									<tr data-claim="aud"><th scope="row">Audience <code>aud</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
+									<tr data-claim="exp"><th scope="row">Expires <code>exp</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
+									<tr data-claim="nbf"><th scope="row">Not before <code>nbf</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
+									<tr data-claim="iat"><th scope="row">Issued at <code>iat</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
+									<tr data-claim="jti"><th scope="row">ID <code>jti</code></th><td><span class="reading missing">&mdash;</span><span class="when" hidden></span></td></tr>
 								</tbody>
 							</table>
 						</div>
-						<p class="hint" data-en="Other claims are in the payload.">Gli altri claim restano nel payload.</p>
+						<p class="hint" data-it="Gli altri claim restano nel payload.">Other claims are in the payload.</p>
 					</section>
 
 					<section class="panel sign" id="firma" aria-labelledby="sign-heading">
 						<header>
-							<h2 id="sign-heading" data-en="Signature">Firma</h2>
+							<h2 id="sign-heading" data-it="Firma">Signature</h2>
 							<span class="pill" id="pill" hidden></span>
 						</header>
 						<div class="field">
-							<label for="alg" data-en="Algorithm">Algoritmo</label>
+							<label for="alg" data-it="Algoritmo">Algorithm</label>
 							<div class="select-wrap">
-								<select id="alg" class="input" aria-label="Algoritmo" data-en-label="Algorithm"></select>
+								<select id="alg" class="input" aria-label="Algorithm" data-it-label="Algoritmo"></select>
 								<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
 									<path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
 								</svg>
@@ -157,34 +157,34 @@
 						</div>
 						<div id="hmac-fields">
 							<div class="field">
-								<label for="secret" data-en="Secret">Segreto</label>
+								<label for="secret" data-it="Segreto">Secret</label>
 								<input id="secret" class="input mono" autocomplete="off" spellcheck="false" autocapitalize="off">
 							</div>
 							<label class="check">
 								<input type="checkbox" id="b64">
-								<span class="check-text" data-en="Base64-encoded secret">Il segreto è Base64</span>
+								<span class="check-text" data-it="Il segreto è Base64">Base64-encoded secret</span>
 							</label>
 						</div>
 						<div id="pem-fields" hidden>
 							<div class="field">
-								<label for="pub" data-en="Public key">Chiave pubblica</label>
-								<textarea id="pub" class="pem" rows="4" spellcheck="false" autocomplete="off" aria-label="Chiave pubblica PEM" data-en-label="Public key (PEM)"></textarea>
+								<label for="pub" data-it="Chiave pubblica">Public key</label>
+								<textarea id="pub" class="pem" rows="4" spellcheck="false" autocomplete="off" aria-label="Public key (PEM)" data-it-label="Chiave pubblica PEM"></textarea>
 							</div>
 							<div class="field">
-								<label for="priv" data-en="Private key">Chiave privata</label>
-								<textarea id="priv" class="pem" rows="4" spellcheck="false" autocomplete="off" aria-label="Chiave privata PEM" data-en-label="Private key (PEM)"></textarea>
+								<label for="priv" data-it="Chiave privata">Private key</label>
+								<textarea id="priv" class="pem" rows="4" spellcheck="false" autocomplete="off" aria-label="Private key (PEM)" data-it-label="Chiave privata PEM"></textarea>
 							</div>
 						</div>
 						<p class="hint" id="kid" hidden></p>
 						<p class="hint" id="sign-hint" hidden></p>
-						<p class="sizes num" id="sizes">Input 0 caratteri. Firma 0 byte.</p>
+						<p class="sizes num" id="sizes">Input 0 characters. Signature 0 bytes.</p>
 						<div class="field sig-field">
-							<label for="sig-preview" data-en="Signature (Base64url)">Byte della firma</label>
-							<textarea id="sig-preview" class="sig-preview" readonly spellcheck="false" aria-label="Byte della firma" data-en-label="Signature (Base64url)"></textarea>
+							<label for="sig-preview" data-it="Byte della firma">Signature (Base64url)</label>
+							<textarea id="sig-preview" class="sig-preview" readonly spellcheck="false" aria-label="Signature (Base64url)" data-it-label="Byte della firma"></textarea>
 						</div>
 						<div class="sign-actions">
-							<button type="button" class="btn btn-primary" id="generate">Genera segreto</button>
-							<button type="button" class="btn btn-secondary" id="clear-keys" data-en="Clear keys">Svuota chiavi</button>
+							<button type="button" class="btn btn-primary" id="generate">Generate secret</button>
+							<button type="button" class="btn btn-secondary" id="clear-keys" data-it="Svuota chiavi">Clear keys</button>
 						</div>
 					</section>
 				</div>
@@ -216,8 +216,8 @@
 	</div>
 	<script src="assets/js/nav-toggle.js"></script>
 	<script src="assets/js/theme-toggle.js?v=2"></script>
-	<script src="assets/jwt.js?v=2"></script>
+	<script src="assets/jwt.js?v=3"></script>
 	<script src="assets/crypto.js?v=2"></script>
-	<script src="assets/app.js?v=2"></script>
+	<script src="assets/app.js?v=3"></script>
 </body>
 </html>

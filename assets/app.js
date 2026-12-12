@@ -644,31 +644,31 @@
   }
 
   const languageLink = document.querySelector(".language-switch");
-  // Capture the original Italian labels once, before the editor starts updating.
+  // Capture the original English labels once, before the editor starts updating.
   const translations = [];
   for (const [key, attr] of [
-    ["data-en", "textContent"], ["data-en-label", "ariaLabel"],
-    ["data-en-placeholder", "placeholder"], ["data-en-content", "content"],
+    ["data-it", "textContent"], ["data-it-label", "ariaLabel"],
+    ["data-it-placeholder", "placeholder"], ["data-it-content", "content"],
   ]) {
     for (const el of document.querySelectorAll(`[${key}]`)) {
-      const it = el[attr];
-      const en = el.getAttribute(key);
+      const en = el[attr];
+      const it = el.getAttribute(key);
       translations.push(() => { el[attr] = t(it, en); });
     }
   }
 
   function applyLanguage() {
-    const english = new URLSearchParams(location.search).get("lang") === "en";
-    document.documentElement.lang = english ? "en" : "it";
+    const italian = new URLSearchParams(location.search).get("lang") === "it";
+    document.documentElement.lang = italian ? "it" : "en";
     for (const translate of translations) translate();
     for (const [el, messages] of notes) el.textContent = t(...messages);
     languageLink.lang = languageLink.hreflang = t("en", "it");
-    document.querySelector(".navbar-brand").href = t("./", "?lang=en");
+    document.querySelector(".navbar-brand").href = t("?lang=it", "./");
     languageLink.textContent = t("EN", "IT");
     languageLink.setAttribute("aria-label", t("English", "Italiano"));
-    languageLink.href = t("?lang=en", "./");
+    languageLink.href = t("./", "?lang=it");
     document.querySelector('link[rel="canonical"]').href = t(
-      "https://jwt.echovalue.dev/", "https://jwt.echovalue.dev/?lang=en",
+      "https://jwt.echovalue.dev/?lang=it", "https://jwt.echovalue.dev/",
     );
     document.dispatchEvent(new Event("languagechange"));
   }
