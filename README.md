@@ -14,6 +14,10 @@ Poi apri http://127.0.0.1:8765/
 
 All'avvio c'è un token di esempio, firmato con un segreto generato in quella scheda. Va sostituito con il token proprio.
 
+## Lingue
+
+La pagina principale è in italiano. Il link [in inglese](https://jwt.echovalue.dev/?lang=en) usa `?lang=en`. Il selettore EN/IT aggiorna la pagina senza ricaricarla. Token e chiavi restano nei campi della scheda e non vengono inclusi nel link.
+
 ## Uso
 
 Incolla un JWT. Header, payload e claim registrati si leggono subito. La firma si controlla con un segreto HMAC oppure con un PEM pubblico SPKI (`BEGIN PUBLIC KEY`). Per rifirmare serve il segreto, oppure un PEM privato PKCS#8 (`BEGIN PRIVATE KEY`).

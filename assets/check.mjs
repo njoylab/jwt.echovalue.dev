@@ -36,6 +36,15 @@ assert(rows.find((row) => row.key === "exp").tone === "bad", "exp passato è in 
 assert(rows.find((row) => row.key === "sub").reading === "\u2014", "claim assente è un trattino");
 assert(jwt.timeLead({ exp: Math.floor(now / 1000) + 7200, iat: Math.floor(now / 1000) }, now).text.startsWith("Scade"), "exp futuro");
 
+globalThis.document = { documentElement: { lang: "en" } };
+const expired = { exp: now / 1000 - 7200 };
+assert(jwt.timeLead(expired, now).text === "Expired 2 hours ago", "English expiration");
+assert(jwt.claimRows(expired, now).find(row => row.key === "exp").label === "Expires", "English claim");
+assert(jwt.parseToken("bad").message.startsWith("A JWT"), "English parsing error");
+assert((await box.verify("HS256", input, signed.signature, {})).message === "Missing secret.", "English key error");
+delete globalThis.document;
+assert(jwt.timeLead(expired, now).text.startsWith("Scaduto"), "Italian expiration");
+
 for (const alg of ["HS384", "HS512", "RS256", "PS256", "ES256", "ES384", "ES512", "EdDSA"]) {
   const gen = await box.generate(alg);
   const material = {

@@ -6,19 +6,22 @@
 	<meta name="referrer" content="no-referrer">
 	<meta name="author" content="Emiliano Saurin">
 	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-	<title>Sigillo | echoValue</title>
-	<meta name="description" content="Leggi e firma JWT nel browser. Il token resta in questa scheda.">
+	<title data-en="JWT Decoder, Verifier and Signer | echoValue">Sigillo | echoValue</title>
+	<meta name="description" data-en-content="Decode, verify and sign JSON Web Tokens in your browser. Tokens and keys stay in this tab." content="Leggi e firma JWT nel browser. Il token resta in questa scheda.">
 	<link rel="canonical" href="https://jwt.echovalue.dev/">
+	<link rel="alternate" hreflang="it" href="https://jwt.echovalue.dev/">
+	<link rel="alternate" hreflang="en" href="https://jwt.echovalue.dev/?lang=en">
 	<link rel="icon" href="favicon.svg" type="image/svg+xml">
 	<meta name="theme-color" content="#0a0a0a">
-	<link rel="stylesheet" href="assets/app.css?v=2">
+	<link rel="stylesheet" href="assets/app.css?v=3">
 </head>
 <body>
-	<a href="#main" class="skip-link">Vai al contenuto</a>
+	<a href="#main" class="skip-link" data-en="Skip to content">Vai al contenuto</a>
 	<div class="page-shell">
 		<nav class="navbar" aria-label="echoValue">
 			<div class="container">
 				<a href="./" class="navbar-brand">echoValue <span class="brand-product">jwt</span></a>
+				<a class="language-switch" href="?lang=en" lang="en" hreflang="en" aria-label="English">EN</a>
 				<button class="theme-toggle" type="button" aria-pressed="false" aria-label="Usa il tema chiaro">
 					<svg class="fa-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
 						<path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/>
@@ -28,15 +31,15 @@
 						<path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
 					</svg>
 				</button>
-				<button class="navbar-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Apri il menu">
+				<button class="navbar-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Apri il menu" data-en-label="Toggle menu">
 					<span></span>
 					<span></span>
 					<span></span>
 				</button>
 				<ul class="navbar-nav" id="nav-links">
 					<li><a href="#token-panel">Token</a></li>
-					<li><a href="#claims">Claim</a></li>
-					<li><a href="#firma">Firma</a></li>
+					<li><a href="#claims" data-en="Claims">Claim</a></li>
+					<li><a href="#firma" data-en="Signature">Firma</a></li>
 					<li><a href="https://dash.echovalue.dev" class="navbar-cta" target="_blank" rel="noopener noreferrer">Dashboard</a></li>
 				</ul>
 			</div>
@@ -50,10 +53,10 @@
 						<p class="sub" id="finding" aria-live="polite">Incolla un JWT. Il testo resta in questa scheda.</p>
 					</div>
 					<div class="title-actions">
-						<p class="stamp">Niente esce da questa scheda</p>
-						<button type="button" class="btn btn-secondary" id="clear">Svuota</button>
-						<button type="button" class="btn btn-secondary" id="example">Token di esempio</button>
-						<button type="button" class="btn btn-secondary" id="copy" aria-disabled="true">Copia token</button>
+						<p class="stamp" data-en="Tokens and keys stay in this tab">Niente esce da questa scheda</p>
+						<button type="button" class="btn btn-secondary" id="clear" data-en="Clear">Svuota</button>
+						<button type="button" class="btn btn-secondary" id="example" data-en="Load example">Token di esempio</button>
+						<button type="button" class="btn btn-secondary" id="copy" aria-disabled="true" data-en="Copy token">Copia token</button>
 					</div>
 				</div>
 
@@ -62,7 +65,7 @@
 						<header>
 							<h2 id="token-heading">Token</h2>
 						</header>
-						<div class="parts" role="tablist" aria-label="Parti del token">
+						<div class="parts" role="tablist" aria-label="Parti del token" data-en-label="Token parts">
 							<button type="button" role="tab" data-part="0" aria-selected="true">
 								<span class="part-label">Header</span>
 								<span class="part-count num" data-count>0</span>
@@ -72,7 +75,7 @@
 								<span class="part-count num" data-count>0</span>
 							</button>
 							<button type="button" role="tab" data-part="2" aria-selected="false">
-								<span class="part-label">Firma</span>
+								<span class="part-label" data-en="Signature">Firma</span>
 								<span class="part-count num" data-count>0</span>
 							</button>
 						</div>
@@ -83,7 +86,7 @@
 						</div>
 						<div class="codebox">
 							<pre class="paint" id="token-paint" aria-hidden="true"></pre>
-							<textarea id="token" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Incolla un JWT" aria-label="Token codificato"></textarea>
+							<textarea id="token" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Incolla un JWT" data-en-placeholder="Paste a JWT" aria-label="Token codificato" data-en-label="Encoded token"></textarea>
 						</div>
 						<p class="hint bad" id="token-note" hidden></p>
 					</section>
@@ -114,14 +117,14 @@
 
 					<section class="panel claims" id="claims" aria-labelledby="claims-heading">
 						<header>
-							<h2 id="claims-heading">Claim registrati</h2>
+							<h2 id="claims-heading" data-en="Registered claims">Claim registrati</h2>
 						</header>
 						<div class="table-wrap">
 							<table>
 								<thead>
 									<tr>
 										<th>Claim</th>
-										<th>Valore</th>
+										<th data-en="Value">Valore</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -135,18 +138,18 @@
 								</tbody>
 							</table>
 						</div>
-						<p class="hint">Gli altri claim restano nel payload.</p>
+						<p class="hint" data-en="Other claims are in the payload.">Gli altri claim restano nel payload.</p>
 					</section>
 
 					<section class="panel sign" id="firma" aria-labelledby="sign-heading">
 						<header>
-							<h2 id="sign-heading">Firma</h2>
+							<h2 id="sign-heading" data-en="Signature">Firma</h2>
 							<span class="pill" id="pill" hidden></span>
 						</header>
 						<div class="field">
-							<label for="alg">Algoritmo</label>
+							<label for="alg" data-en="Algorithm">Algoritmo</label>
 							<div class="select-wrap">
-								<select id="alg" class="input" aria-label="Algoritmo"></select>
+								<select id="alg" class="input" aria-label="Algoritmo" data-en-label="Algorithm"></select>
 								<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
 									<path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
 								</svg>
@@ -154,34 +157,34 @@
 						</div>
 						<div id="hmac-fields">
 							<div class="field">
-								<label for="secret">Segreto</label>
+								<label for="secret" data-en="Secret">Segreto</label>
 								<input id="secret" class="input mono" autocomplete="off" spellcheck="false" autocapitalize="off">
 							</div>
 							<label class="check">
 								<input type="checkbox" id="b64">
-								<span class="check-text">Il segreto è Base64</span>
+								<span class="check-text" data-en="Base64-encoded secret">Il segreto è Base64</span>
 							</label>
 						</div>
 						<div id="pem-fields" hidden>
 							<div class="field">
-								<label for="pub">Chiave pubblica</label>
-								<textarea id="pub" class="pem" rows="4" spellcheck="false" autocomplete="off" aria-label="Chiave pubblica PEM"></textarea>
+								<label for="pub" data-en="Public key">Chiave pubblica</label>
+								<textarea id="pub" class="pem" rows="4" spellcheck="false" autocomplete="off" aria-label="Chiave pubblica PEM" data-en-label="Public key (PEM)"></textarea>
 							</div>
 							<div class="field">
-								<label for="priv">Chiave privata</label>
-								<textarea id="priv" class="pem" rows="4" spellcheck="false" autocomplete="off" aria-label="Chiave privata PEM"></textarea>
+								<label for="priv" data-en="Private key">Chiave privata</label>
+								<textarea id="priv" class="pem" rows="4" spellcheck="false" autocomplete="off" aria-label="Chiave privata PEM" data-en-label="Private key (PEM)"></textarea>
 							</div>
 						</div>
 						<p class="hint" id="kid" hidden></p>
 						<p class="hint" id="sign-hint" hidden></p>
 						<p class="sizes num" id="sizes">Input 0 caratteri. Firma 0 byte.</p>
 						<div class="field sig-field">
-							<label for="sig-preview">Byte della firma</label>
-							<textarea id="sig-preview" class="sig-preview" readonly spellcheck="false" aria-label="Byte della firma"></textarea>
+							<label for="sig-preview" data-en="Signature (Base64url)">Byte della firma</label>
+							<textarea id="sig-preview" class="sig-preview" readonly spellcheck="false" aria-label="Byte della firma" data-en-label="Signature (Base64url)"></textarea>
 						</div>
 						<div class="sign-actions">
 							<button type="button" class="btn btn-primary" id="generate">Genera segreto</button>
-							<button type="button" class="btn btn-secondary" id="clear-keys">Svuota chiavi</button>
+							<button type="button" class="btn btn-secondary" id="clear-keys" data-en="Clear keys">Svuota chiavi</button>
 						</div>
 					</section>
 				</div>
@@ -212,9 +215,9 @@
 		</footer>
 	</div>
 	<script src="assets/js/nav-toggle.js"></script>
-	<script src="assets/js/theme-toggle.js"></script>
-	<script src="assets/jwt.js"></script>
-	<script src="assets/crypto.js"></script>
-	<script src="assets/app.js"></script>
+	<script src="assets/js/theme-toggle.js?v=2"></script>
+	<script src="assets/jwt.js?v=2"></script>
+	<script src="assets/crypto.js?v=2"></script>
+	<script src="assets/app.js?v=2"></script>
 </body>
 </html>

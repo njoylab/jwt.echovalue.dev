@@ -2,6 +2,14 @@
 const SigilloJwt = (() => {
   const DASH = "\u2014";
 
+  function locale() {
+    return globalThis.document?.documentElement.lang === "en" ? "en" : "it";
+  }
+
+  function t(it, en) {
+    return locale() === "en" ? en : it;
+  }
+
   const ALGS = [
     "HS256", "HS384", "HS512",
     "RS256", "RS384", "RS512",
@@ -11,13 +19,13 @@ const SigilloJwt = (() => {
   ];
 
   const CLAIMS = [
-    ["iss", "Emittente", "text"],
-    ["sub", "Soggetto", "text"],
-    ["aud", "Destinatario", "text"],
-    ["exp", "Scadenza", "time"],
-    ["nbf", "Valido dal", "time"],
-    ["iat", "Emesso", "time"],
-    ["jti", "Id", "id"],
+    ["iss", "Emittente", "text", "Issuer"],
+    ["sub", "Soggetto", "text", "Subject"],
+    ["aud", "Destinatario", "text", "Audience"],
+    ["exp", "Scadenza", "time", "Expires"],
+    ["nbf", "Valido dal", "time", "Not before"],
+    ["iat", "Emesso", "time", "Issued at"],
+    ["jti", "Id", "id", "ID"],
   ];
 
   function bytesToB64url(bytes) {
@@ -94,7 +102,7 @@ const SigilloJwt = (() => {
       return {
         ok: false,
         raw: text,
-        message: "Un JWT è header.payload.firma, con due punti.",
+        message: t("Un JWT è header.payload.firma, con due punti.", "A JWT has three parts separated by dots (header.payload.signature)."),
       };
     }
     const parts = bits.length === 2 ? [bits[0], bits[1], ""] : bits;
@@ -107,7 +115,7 @@ const SigilloJwt = (() => {
         ? pretty(decoded.value)
         : decoded.text;
     } catch {
-      return { ok: false, raw: text, message: "L'header non è JSON in Base64url." };
+      return { ok: false, raw: text, message: t("L'header non è JSON in Base64url.", "The header must be Base64url-encoded JSON.") };
     }
     let payload;
     let payloadText;
@@ -124,7 +132,7 @@ const SigilloJwt = (() => {
         parts,
         header,
         headerText,
-        message: "Il payload non è JSON in Base64url.",
+        message: t("Il payload non è JSON in Base64url.", "The payload must be Base64url-encoded JSON."),
       };
     }
     const alg = header && typeof header === "object" && !Array.isArray(header)
@@ -154,7 +162,7 @@ const SigilloJwt = (() => {
 
   function relative(unixSeconds, nowMs) {
     const deltaSec = unixSeconds - Math.floor(nowMs / 1000);
-    const rtf = new Intl.RelativeTimeFormat("it", { numeric: "auto" });
+    const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" });
     const abs = Math.abs(deltaSec);
     if (abs < 60) return rtf.format(Math.round(deltaSec), "second");
     if (abs < 3600) return rtf.format(Math.round(deltaSec / 60), "minute");
@@ -165,7 +173,7 @@ const SigilloJwt = (() => {
   }
 
   function absolute(unixSeconds) {
-    return new Intl.DateTimeFormat("it", {
+    return new Intl.DateTimeFormat(locale(), {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -184,7 +192,8 @@ const SigilloJwt = (() => {
   function claimRows(payload, nowMs) {
     const body = objectPayload(payload) ? payload : null;
     const nowSec = Math.floor(nowMs / 1000);
-    return CLAIMS.map(([key, label, kind]) => {
+    return CLAIMS.map(([key, it, kind, en]) => {
+      const label = t(it, en);
       const present = body != null && Object.prototype.hasOwnProperty.call(body, key);
       if (!present) {
         return { key, label, kind, present: false, reading: DASH, when: "", tone: "missing" };
@@ -228,13 +237,13 @@ const SigilloJwt = (() => {
     const exp = unix(payload.exp);
     const nbf = unix(payload.nbf);
     if (exp != null && exp <= nowSec) {
-      return { text: `Scaduto, ${relative(exp, nowMs)}`, tone: "bad" };
+      return { text: `${t("Scaduto,", "Expired")} ${relative(exp, nowMs)}`, tone: "bad" };
     }
     if (nbf != null && nbf > nowSec) {
-      return { text: `Vale ${relative(nbf, nowMs)}`, tone: "warn" };
+      return { text: `${t("Vale", "Valid")} ${relative(nbf, nowMs)}`, tone: "warn" };
     }
     if (exp != null) {
-      return { text: `Scade ${relative(exp, nowMs)}`, tone: "" };
+      return { text: `${t("Scade", "Expires")} ${relative(exp, nowMs)}`, tone: "" };
     }
     return null;
   }
@@ -247,6 +256,7 @@ const SigilloJwt = (() => {
   }
 
   return {
+    t,
     DASH,
     ALGS,
     CLAIMS,

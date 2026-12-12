@@ -8,10 +8,14 @@
     else document.documentElement.removeAttribute("data-theme");
     document.documentElement.style.colorScheme = light ? "light" : "dark";
     btn.setAttribute("aria-pressed", light ? "true" : "false");
-    btn.setAttribute("aria-label", light ? "Usa il tema scuro" : "Usa il tema chiaro");
+    const english = document.documentElement.lang === "en";
+    btn.setAttribute("aria-label", light
+      ? (english ? "Switch to dark mode" : "Usa il tema scuro")
+      : (english ? "Switch to light mode" : "Usa il tema chiaro"));
   }
 
   apply("dark");
+  document.addEventListener("languagechange", () => apply(document.documentElement.dataset.theme));
   btn.addEventListener("click", function () {
     var light = document.documentElement.getAttribute("data-theme") === "light";
     apply(light ? "dark" : "light");

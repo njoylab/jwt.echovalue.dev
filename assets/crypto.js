@@ -1,5 +1,6 @@
 /* Firma e verifica con Web Crypto. Nessuna rete. */
 const SigilloCrypto = (() => {
+  const { t } = globalThis.SigilloJwt;
   const HASH = {
     HS256: "SHA-256", HS384: "SHA-384", HS512: "SHA-512",
     RS256: "SHA-256", RS384: "SHA-384", RS512: "SHA-512",
@@ -82,14 +83,14 @@ const SigilloCrypto = (() => {
 
   function keyError(err) {
     if (err && err.code === "pkcs1") {
-      return "Questo PEM è PKCS#1. Serve PKCS#8 (BEGIN PRIVATE KEY) o SPKI (BEGIN PUBLIC KEY).";
+      return t("Questo PEM è PKCS#1. Serve PKCS#8 (BEGIN PRIVATE KEY) o SPKI (BEGIN PUBLIC KEY).", "This PEM uses PKCS#1. Use PKCS#8 (BEGIN PRIVATE KEY) or SPKI (BEGIN PUBLIC KEY).");
     }
-    if (err && err.code === "pem") return "Il PEM non si legge.";
-    if (err && err.code === "secret") return "Il segreto non è Base64url.";
+    if (err && err.code === "pem") return t("Il PEM non si legge.", "Cannot read the PEM key.");
+    if (err && err.code === "secret") return t("Il segreto non è Base64url.", "The secret is not valid Base64url.");
     if (!globalThis.crypto || !globalThis.crypto.subtle) {
-      return "Questo browser non espone Web Crypto. Aprilo da localhost.";
+      return t("Questo browser non espone Web Crypto. Aprilo da localhost.", "Web Crypto is unavailable. Open this page on localhost or over HTTPS.");
     }
-    return "La chiave non è valida per questo algoritmo.";
+    return t("La chiave non è valida per questo algoritmo.", "This key is invalid for the selected algorithm.");
   }
 
   function importParams(alg) {
@@ -126,15 +127,15 @@ const SigilloCrypto = (() => {
   async function sign(alg, signingInput, material) {
     try {
       if (!jwt().isSupported(alg)) {
-        return { ok: false, reason: "alg", message: "Algoritmo non supportato." };
+        return { ok: false, reason: "alg", message: t("Algoritmo non supportato.", "Unsupported algorithm.") };
       }
       let key;
       if (isHmac(alg)) {
-        if (!material.secret) return { ok: false, reason: "missing", message: "Manca il segreto." };
+        if (!material.secret) return { ok: false, reason: "missing", message: t("Manca il segreto.", "Missing secret.") };
         const bytes = secretBytes(material.secret, material.secretIsBase64);
         key = await importHmac(alg, bytes, ["sign"]);
       } else if (!material.privatePem || !material.privatePem.trim()) {
-        return { ok: false, reason: "missing", message: "Manca la chiave privata." };
+        return { ok: false, reason: "missing", message: t("Manca la chiave privata.", "Missing private key.") };
       } else {
         key = await importPem(alg, material.privatePem, "pkcs8", ["sign"]);
       }
@@ -148,31 +149,31 @@ const SigilloCrypto = (() => {
   async function verify(alg, signingInput, signaturePart, material) {
     try {
       if (String(alg).toLowerCase() === "none") {
-        return { ok: false, reason: "none", message: "alg none non è una firma." };
+        return { ok: false, reason: "none", message: t("alg none non è una firma.", "The none algorithm does not provide a signature.") };
       }
       if (!jwt().isSupported(alg)) {
-        return { ok: false, reason: "alg", message: "Algoritmo non supportato." };
+        return { ok: false, reason: "alg", message: t("Algoritmo non supportato.", "Unsupported algorithm.") };
       }
       let signature;
       try {
         signature = jwt().b64urlToBytes(signaturePart);
       } catch {
-        return { ok: false, reason: "sig", message: "La firma non è Base64url." };
+        return { ok: false, reason: "sig", message: t("La firma non è Base64url.", "The signature is not valid Base64url.") };
       }
       let key;
       if (isHmac(alg)) {
-        if (!material.secret) return { ok: false, reason: "missing", message: "Manca il segreto." };
+        if (!material.secret) return { ok: false, reason: "missing", message: t("Manca il segreto.", "Missing secret.") };
         const bytes = secretBytes(material.secret, material.secretIsBase64);
         key = await importHmac(alg, bytes, ["verify"]);
       } else if (material.publicPem && material.publicPem.trim()) {
         key = await importPem(alg, material.publicPem, "spki", ["verify"]);
       } else {
-        return { ok: false, reason: "missing", message: "Manca la chiave pubblica." };
+        return { ok: false, reason: "missing", message: t("Manca la chiave pubblica.", "Missing public key.") };
       }
       const ok = await crypto.subtle.verify(opParams(alg), key, signature, dataBytes(signingInput));
       return ok
         ? { ok: true, reason: "valid" }
-        : { ok: false, reason: "invalid", message: "La firma non torna." };
+        : { ok: false, reason: "invalid", message: t("La firma non torna.", "The signature does not match.") };
     } catch (err) {
       return { ok: false, reason: "key", message: keyError(err) };
     }
@@ -205,7 +206,7 @@ const SigilloCrypto = (() => {
     } else if (isEd(alg)) {
       key = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
     } else {
-      throw new Error("Algoritmo non supportato.");
+      throw new Error(t("Algoritmo non supportato.", "Unsupported algorithm."));
     }
     const priv = await crypto.subtle.exportKey("pkcs8", key.privateKey);
     const pub = await crypto.subtle.exportKey("spki", key.publicKey);

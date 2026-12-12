@@ -1,6 +1,7 @@
 /* Banco locale. Lo stato vive nei campi. Non c'è storage e non c'è rete. */
 (() => {
   const Jwt = globalThis.SigilloJwt;
+  const { t } = Jwt;
   const Crypto = globalThis.SigilloCrypto;
 
   const tokenEl = document.getElementById("token");
@@ -53,7 +54,7 @@
     hmacBox.hidden = mode !== "hmac";
     pemBox.hidden = mode !== "pem";
     generateBtn.hidden = mode === "other";
-    generateBtn.textContent = mode === "hmac" ? "Genera segreto" : "Genera chiave";
+    generateBtn.textContent = mode === "hmac" ? t("Genera segreto", "Generate secret") : t("Genera chiave", "Generate key pair");
   }
 
   function syncAlgSelect(alg) {
@@ -165,6 +166,7 @@
     const rows = Jwt.claimRows(payload, Date.now());
     for (const row of rows) {
       const tr = document.querySelector(`tr[data-claim="${row.key}"]`);
+      tr.querySelector("th").firstChild.data = row.label + " ";
       const reading = tr.querySelector(".reading");
       const when = tr.querySelector(".when");
       reading.className = `reading${row.tone ? ` ${row.tone}` : ""}`;
@@ -187,7 +189,7 @@
 
   function renderSizes(parsed) {
     if (!parsed || !parsed.ok) {
-      sizesEl.textContent = "Input 0 caratteri. Firma 0 byte.";
+      sizesEl.textContent = t("Input 0 caratteri. Firma 0 byte.", "Input 0 characters. Signature 0 bytes.");
       return;
     }
     const input = parsed.parts[0].length + parsed.parts[1].length + 1;
@@ -197,7 +199,10 @@
     } catch {
       bytes = 0;
     }
-    sizesEl.textContent = `Input ${countPhrase(input, "carattere", "caratteri")}. Firma ${countPhrase(bytes, "byte", "byte")}.`;
+    sizesEl.textContent = t(
+      `Input ${countPhrase(input, "carattere", "caratteri")}. Firma ${bytes} byte.`,
+      `Input ${countPhrase(input, "character", "characters")}. Signature ${countPhrase(bytes, "byte", "bytes")}.`,
+    );
   }
 
   function renderKid(parsed) {
@@ -229,7 +234,7 @@
       const size = Crypto.secretBytes(secretEl.value, b64El.checked).length;
       const need = Crypto.hashBytes(alg);
       if (size < need) {
-        return `Il segreto è di ${size} byte. Per ${alg} ne servono almeno ${need}, altrimenti la firma è più debole.`;
+        return t(`Il segreto è di ${size} byte. Per ${alg} ne servono almeno ${need}, altrimenti la firma è più debole.`, `The secret is ${countPhrase(size, "byte", "bytes")}. Use at least ${need} bytes for ${alg}.`);
       }
     } catch {
       return "";
@@ -293,9 +298,14 @@
     setCopyState();
   }
 
-  function noteFor(el, text) {
-    el.hidden = !text;
-    el.textContent = text || "";
+  // Keep validation messages for unsaved edits when the language changes.
+  const notes = new Map();
+
+  function noteFor(el, it, en = it) {
+    if (it !== en) notes.set(el, [it, en]);
+    else notes.delete(el);
+    el.hidden = !it;
+    el.textContent = t(it, en);
   }
 
   async function verifyCurrent() {
@@ -311,24 +321,17 @@
       setSeal("idle");
       setHint("");
       noteFor(tokenNote, "");
-      noteFor(headerNote, "");
-      noteFor(payloadNote, "");
-      setFinding("Incolla un JWT. Il testo resta in questa scheda.", "", "");
+      setFinding(t("Incolla un JWT. Il testo resta in questa scheda.", "Paste a JWT. It stays in this tab."), "", "");
       setCopyState();
       return;
     }
     if (!parsed.ok) {
       showFrame(parsed, false);
-      if (parsed.headerText) {
-        writing = true;
-        headerEl.value = parsed.headerText;
-        paintJson(headerPaint, parsed.headerText);
-        writing = false;
-      }
-      setPill("Illeggibile", "neg");
+      setPill(t("Illeggibile", "Unreadable"), "neg");
       setSeal("invalid");
       setHint("");
       noteFor(tokenNote, parsed.message);
+      if (!notes.has(payloadNote)) noteFor(payloadNote, parsed.message);
       setFinding(parsed.message, "", "");
       return;
     }
@@ -339,19 +342,19 @@
     const weak = secretHint(alg);
     if (String(alg).toLowerCase() === "none") {
       if (my !== ticket) return;
-      setPill("Senza firma", "warn");
+      setPill(t("Senza firma", "Unsigned"), "warn");
       setSeal("idle");
-      setHint("alg none non firma nulla. Il payload è solo testo.");
-      setFinding("alg none. Questo token non ha una firma.", "none", "warn");
+      setHint(t("alg none non firma nulla. Il payload è solo testo.", "The none algorithm leaves the payload unsigned."));
+      setFinding(t("alg none. Questo token non ha una firma.", "This token is unsigned (alg none)."), "none", "warn");
       return;
     }
     if (!Jwt.isSupported(alg)) {
       if (my !== ticket) return;
-      setPill("Non supportato", "warn");
+      setPill(t("Non supportato", "Unsupported"), "warn");
       setSeal("idle");
       setHint("");
       setFinding(
-        alg ? `L'algoritmo ${alg} non è supportato qui.` : "Nell'header manca alg.",
+        alg ? t(`L'algoritmo ${alg} non è supportato qui.`, `The ${alg} algorithm is not supported.`) : t("Nell'header manca alg.", "The header is missing alg."),
         "",
         "",
       );
@@ -361,20 +364,20 @@
     const keys = material();
     if (mode === "hmac" && !keys.secret) {
       if (my !== ticket) return;
-      setPill("Non controllata", "");
+      setPill(t("Non controllata", "Unverified"), "");
       setSeal("idle");
       setHint("");
-      setFinding(`Manca il segreto. L'algoritmo è ${alg}.`, "segreto", "");
+      setFinding(t(`Manca il segreto. L'algoritmo è ${alg}.`, `Enter the secret to verify the ${alg} signature.`), t("segreto", "secret"), "");
       return;
     }
     if (mode === "pem" && !keys.publicPem.trim()) {
       if (my !== ticket) return;
-      setPill("Non controllata", "");
+      setPill(t("Non controllata", "Unverified"), "");
       setSeal("idle");
       setHint(keys.privatePem.trim()
-        ? "La chiave privata firma. Per controllare serve anche la pubblica."
+        ? t("La chiave privata firma. Per controllare serve anche la pubblica.", "The private key signs the token. Verification requires the public key.")
         : "");
-      setFinding(`Manca la chiave pubblica. L'algoritmo è ${alg}.`, "chiave pubblica", "");
+      setFinding(t(`Manca la chiave pubblica. L'algoritmo è ${alg}.`, `Enter the public key to verify the ${alg} signature.`), t("chiave pubblica", "public key"), "");
       return;
     }
     const result = await Crypto.verify(
@@ -385,29 +388,30 @@
     );
     if (my !== ticket) return;
     if (result.reason === "key" || result.reason === "sig") {
-      setPill("Chiave", "warn");
+      setPill(t("Chiave", result.reason === "sig" ? "Signature error" : "Key error"), "warn");
       setSeal("idle");
       setHint(result.message);
       setFinding(result.message, "", "");
       return;
     }
     if (result.ok) {
-      setPill("Valida", "pos");
+      setPill(t("Valida", "Valid"), "pos");
       setSeal("valid");
       setHint(weak);
+      const valid = t(`Firma valida con ${alg}.`, `Valid ${alg} signature.`);
       if (lead && lead.tone) {
-        setFinding(`${lead.text}. Firma valida con ${alg}.`, lead.text.split(",")[0], lead.tone);
+        setFinding(`${lead.text}. ${valid}`, lead.text.split(",")[0], lead.tone);
       } else if (lead) {
-        setFinding(`Firma valida con ${alg}. ${lead.text}.`, "valida", "ok");
+        setFinding(`${valid} ${lead.text}.`, t("valida", "Valid"), "ok");
       } else {
-        setFinding(`Firma valida con ${alg}.`, "valida", "ok");
+        setFinding(valid, t("valida", "Valid"), "ok");
       }
       return;
     }
-    setPill("Non valida", "neg");
+    setPill(t("Non valida", "Invalid"), "neg");
     setSeal("invalid");
     setHint(weak);
-    setFinding(`Firma non valida con ${alg}.`, "non valida", "bad");
+    setFinding(t(`Firma non valida con ${alg}.`, `Invalid ${alg} signature.`), t("non valida", "Invalid"), "bad");
   }
 
   function currentSignature() {
@@ -423,18 +427,18 @@
       header = JSON.parse(headerEl.value);
       noteFor(headerNote, "");
     } catch {
-      noteFor(headerNote, "JSON dell'header non valido. Il token non è stato aggiornato.");
+      noteFor(headerNote, "JSON dell'header non valido. Il token non è stato aggiornato.", "Invalid header JSON. The token is unchanged.");
       return;
     }
     try {
       payload = JSON.parse(payloadEl.value);
       noteFor(payloadNote, "");
     } catch {
-      noteFor(payloadNote, "JSON del payload non valido. Il token non è stato aggiornato.");
+      noteFor(payloadNote, "JSON del payload non valido. Il token non è stato aggiornato.", "Invalid payload JSON. The token is unchanged.");
       return;
     }
     if (header === null || typeof header !== "object" || Array.isArray(header)) {
-      noteFor(headerNote, "L'header deve essere un oggetto.");
+      noteFor(headerNote, "L'header deve essere un oggetto.", "The header must be a JSON object.");
       return;
     }
     const alg = header.alg == null ? algEl.value : String(header.alg);
@@ -448,12 +452,12 @@
     writing = false;
     paintToken(tokenEl.value);
     if (!signed.ok && signed.reason === "missing") {
-      const need = Crypto.isHmac(alg) ? "il segreto" : "la chiave privata";
+      const need = Crypto.isHmac(alg) ? t("il segreto", "the secret") : t("la chiave privata", "the private key");
       showFrame(Jwt.parseToken(tokenEl.value), false);
-      setPill("Non firmato", "");
+      setPill(t("Non firmato", "Unsigned"), "");
       setSeal("idle");
       setHint("");
-      setFinding(`Testo aggiornato. Manca ${need} per firmare.`, need, "");
+      setFinding(t(`Testo aggiornato. Manca ${need} per firmare.`, `Content updated. Enter ${need} to sign it.`), need, "");
       return;
     }
     if (!signed.ok) {
@@ -502,10 +506,8 @@
       payloadEl.value = parsed.payloadText;
       writing = false;
       paintJson(payloadPaint, parsed.payloadText);
-      noteFor(payloadNote, "");
-    } else {
-      noteFor(payloadNote, parsed.message || "");
     }
+    noteFor(payloadNote, "");
     if (parsed.ok) {
       noteFor(tokenNote, "");
       syncAlgSelect(parsed.alg);
@@ -529,13 +531,13 @@
     const header = { alg: "HS256", typ: "JWT" };
     const payload = {
       iss: "sigillo",
-      sub: "ada@banco.locale",
-      aud: "banco",
+      sub: t("ada@banco.locale", "ada@example.com"),
+      aud: t("banco", "demo"),
       iat: now,
       nbf: now,
       exp: now + 7200,
       jti: randomId(),
-      ruolo: "lettura",
+      [t("ruolo", "role")]: t("lettura", "read"),
     };
     console.assert(payload.exp - payload.iat === 7200);
     console.assert(payload.nbf === payload.iat);
@@ -601,10 +603,9 @@
       tokenEl.select();
       document.execCommand("copy");
     }
-    const previous = copyBtn.textContent;
-    copyBtn.textContent = "Copiato";
+    copyBtn.textContent = t("Copiato", "Copied");
     window.setTimeout(() => {
-      copyBtn.textContent = previous;
+      copyBtn.textContent = t("Copia token", "Copy token");
     }, 1200);
   }
 
@@ -623,8 +624,7 @@
     const alg = algEl.value;
     if (!Jwt.isSupported(alg)) return;
     generateBtn.disabled = true;
-    const previous = generateBtn.textContent;
-    generateBtn.textContent = Crypto.isHmac(alg) ? "Genero il segreto" : "Genero la chiave";
+    generateBtn.textContent = Crypto.isHmac(alg) ? t("Genero il segreto", "Generating secret…") : t("Genero la chiave", "Generating key pair…");
     try {
       const gen = await Crypto.generate(alg);
       if (gen.secret) {
@@ -636,13 +636,53 @@
       if (headerEl.value.trim() && payloadEl.value.trim()) await resign();
       else await verifyCurrent();
     } catch (err) {
-      setHint(err && err.message ? err.message : "Non riesco a generare la chiave in questo browser.");
+      setHint(err && err.message ? err.message : t("Non riesco a generare la chiave in questo browser.", "This browser could not generate the key."));
     } finally {
       generateBtn.disabled = false;
-      generateBtn.textContent = previous;
+      syncKeyFields();
     }
   }
 
+  const languageLink = document.querySelector(".language-switch");
+  // Capture the original Italian labels once, before the editor starts updating.
+  const translations = [];
+  for (const [key, attr] of [
+    ["data-en", "textContent"], ["data-en-label", "ariaLabel"],
+    ["data-en-placeholder", "placeholder"], ["data-en-content", "content"],
+  ]) {
+    for (const el of document.querySelectorAll(`[${key}]`)) {
+      const it = el[attr];
+      const en = el.getAttribute(key);
+      translations.push(() => { el[attr] = t(it, en); });
+    }
+  }
+
+  function applyLanguage() {
+    const english = new URLSearchParams(location.search).get("lang") === "en";
+    document.documentElement.lang = english ? "en" : "it";
+    for (const translate of translations) translate();
+    for (const [el, messages] of notes) el.textContent = t(...messages);
+    languageLink.lang = languageLink.hreflang = t("en", "it");
+    document.querySelector(".navbar-brand").href = t("./", "?lang=en");
+    languageLink.textContent = t("EN", "IT");
+    languageLink.setAttribute("aria-label", t("English", "Italiano"));
+    languageLink.href = t("?lang=en", "./");
+    document.querySelector('link[rel="canonical"]').href = t(
+      "https://jwt.echovalue.dev/", "https://jwt.echovalue.dev/?lang=en",
+    );
+    document.dispatchEvent(new Event("languagechange"));
+  }
+
+  languageLink.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    history.replaceState(null, "", languageLink.href + location.hash);
+    applyLanguage();
+    syncKeyFields();
+    verifyCurrent();
+  });
+
+  applyLanguage();
   fillAlgOptions();
   bindScroll(tokenEl, tokenPaint);
   bindScroll(headerEl, headerPaint);
@@ -677,7 +717,7 @@
         paintJson(headerPaint, headerEl.value);
       }
     } catch {
-      noteFor(headerNote, "JSON dell'header non valido. Il token non è stato aggiornato.");
+      noteFor(headerNote, "JSON dell'header non valido. Il token non è stato aggiornato.", "Invalid header JSON. The token is unchanged.");
       return;
     }
     resign();
@@ -696,7 +736,7 @@
   });
 
   loadExample().catch(() => {
-    setFinding("Web Crypto non è disponibile in questa pagina.", "", "");
-    setHint("Apri Sigillo da localhost. Su alcuni browser file:// nasconde la firma.");
+    setFinding(t("Web Crypto non è disponibile in questa pagina.", "Web Crypto is unavailable on this page."), "", "");
+    setHint(t("Apri Sigillo da localhost. Su alcuni browser file:// nasconde la firma.", "Open the JWT tool on localhost or over HTTPS to enable signing."));
   });
 })();

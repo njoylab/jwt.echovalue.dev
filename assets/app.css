@@ -202,8 +202,15 @@ main { flex: 1; }
   color: var(--ev-color-success);
   font-weight: 500;
 }
-.theme-toggle {
+.language-switch {
   margin-left: auto;
+  padding: 0.5rem;
+  font: 500 0.875rem var(--font-mono);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+.language-switch:hover { color: var(--color-text-primary); }
+.theme-toggle {
   margin-right: 0.75rem;
   display: flex;
   align-items: center;
